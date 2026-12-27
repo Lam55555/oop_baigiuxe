@@ -31,24 +31,22 @@ void Xe::nhapXe() {
     while (true) {
         std::cout << "1. Xe dap\n2. Xe may\n3. O to\nChon loai xe: ";
         int chon;
-        if (!(std::cin >> chon)) { // nhập chữ -> xả buffer, hỏi lại
+        if (!(std::cin >> chon)) {
             std::cin.clear();
             std::cin.ignore(10000, '\n');
             std::cout << "Vui long nhap so!" << std::endl;
             continue;
         }
         if (chon >= 1 && chon <= 3) {
-            loai = static_cast<LoaiXe::MyEnum>(chon - 1); // XE_DAP=0, XE_MAY=1, O_TO=2
+            loai = static_cast<LoaiXe::MyEnum>(chon - 1);
             break;
         }
         std::cout << "Lua chon khong hop le!" << std::endl;
     }
 
     if (loai == LoaiXe::XE_DAP) {
-        // xe đạp không có biển số -> sinh ngẫu nhiên 6 ký tự
         bienSo.setValue(sinhChuoiNgauNhien(9));
     } else {
-        // xe máy / ô tô -> nhập biển số, sai thì nhập lại
         std::string bs;
         
         while (true) {
@@ -66,8 +64,6 @@ void Xe::nhapXe() {
     loaiXe = LoaiXe(loai);
 }
 
-//1.4 cũ:
-// VeXe::VeXe(const std::string& ma, const std::string& bienSo, LoaiXe lx, const std::string& tgVao) : maVe(ma), xe(bienSo, lx), thoiGianVao(tgVao) {}
 VeXe::VeXe(const std::string& ma, const std::string& bienSo, LoaiXe lx, const std::string& tgVao, const std::string& tgRa) : maVe(ma), xe(bienSo, lx), thoiGianVao(tgVao), thoiGianRa(tgRa) {}
 
 VeXe::~VeXe() {}
@@ -83,7 +79,6 @@ void VeXe::ghiVe(std::FILE* f) const {
     fputs(" | ", f);
     fputs(xe.getBienSo().getValue().c_str(), f);
     fputs(" | ", f);
-    // LoaiXe là enum -> đổi sang số để ghi file (muốn ghi tên thì switch)
     std::string loaiStr = std::to_string((int)xe.getLoaiXe().getLoai());
     fputs(loaiStr.c_str(), f);
     fputs(" | ", f);
@@ -94,7 +89,7 @@ void VeXe::ghiVe(std::FILE* f) const {
 }
 
 bool VeXe::inVeXe(const VeXe& ve, const char* path) {
-     std::FILE* file = std::fopen(path, "a"); // append: ghi thêm, không ghi đè
+     std::FILE* file = std::fopen(path, "a"); 
     if (file == nullptr) return false;
     ve.ghiVe(file);
     std::fclose(file);
@@ -111,7 +106,7 @@ void menuChinh(BaiDoXe& bai) {
                   << "0. Thoat\n"
                   << "Chon chuc nang: ";
         int chon;
-        if (!(std::cin >> chon)) { // nhập chữ -> xả buffer, hỏi lại
+        if (!(std::cin >> chon)) { 
             std::cin.clear();
             std::cin.ignore(10000, '\n');
             std::cout << "Vui long nhap so!" << std::endl;
@@ -119,7 +114,7 @@ void menuChinh(BaiDoXe& bai) {
         }
 
         switch (chon) {
-            case 1: { // nhập xe -> tạo vé chiếm slot
+            case 1: {
                 Xe xe;
                 do {
                     xe.nhapXe();
@@ -128,11 +123,11 @@ void menuChinh(BaiDoXe& bai) {
                 } while (bai.trungBienSo(xe.getBienSo().getValue()));
                 if (bai.TaoVeXe(xe.getBienSo().getValue(), xe.getLoaiXe())) {
                     std::cout << "Tao ve thanh cong!" << std::endl;
-                    bai.inVeXeVuaTao("ve.txt"); // ghi vé ra file ngay, menu vẫn chạy tiếp
+                    bai.inVeXeVuaTao("ve.txt");
                 }
                 break;
             }
-            case 2: { // lấy xe -> cần có xe trong bãi
+            case 2: { 
                 if (bai.isEmpty()) {
                     std::cout << "Chua co xe trong bai!" << std::endl;
                     break;
@@ -142,10 +137,10 @@ void menuChinh(BaiDoXe& bai) {
                 std::cin >> maVe;
                 maVe = toUpperCase(maVe);
                 if (bai.xeRa(maVe))
-                    bai.luuTatCaVe("ve.txt"); // vé đã hủy trong RAM -> đồng bộ lại file
+                    bai.luuTatCaVe("ve.txt"); 
                 break;
             }
-            case 3: { // kiểm tra xe -> cần có xe trong bãi
+            case 3: {
                 if (bai.isEmpty()) {
                     std::cout << "Chua co xe trong bai!" << std::endl;
                     break;

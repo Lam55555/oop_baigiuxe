@@ -16,7 +16,7 @@ class BienSoXe {
 private:
     std::string value;
 public:
-    BienSoXe() = default; // cho phép Xe có default ctor
+    BienSoXe() = default;
     explicit BienSoXe(std::string v) { setValue(std::move(v)); }
     void setValue(std::string v) {
         if (v.empty()) throw std::invalid_argument("Bien so rong");
@@ -38,7 +38,7 @@ public:
 private:
     MyEnum loai;
 public:
-    LoaiXe() : loai(XE_MAY) {} // default ctor cho Xe
+    LoaiXe() : loai(XE_MAY) {}
     LoaiXe(MyEnum l) : loai(l) {}
     MyEnum getLoai() const { return loai; }
 };
@@ -64,8 +64,6 @@ class VeXe{
         std::string thoiGianVao;
         std::string thoiGianRa;
     public:
-        //1.4 cũ:
-        // VeXe(const std::string& ma, const std::string& bienSo, LoaiXe lx, const std::string& tgVao);
         VeXe(const std::string& ma, const std::string& bienSo, LoaiXe lx, const std::string& tgVao, const std::string& tgRa);
         void getVeXe() const;
         const std::string& getMaVe() const { return maVe; }
@@ -74,18 +72,18 @@ class VeXe{
         const std::string& getThoiGianVao() const { return thoiGianVao; }
         const std::string& getThoiGianRa() const { return thoiGianRa; }
         static bool inVeXe(const VeXe& ve, const char* path);
-        void ghiVe(std::FILE* f) const; // ghi 1 dòng vé ra FILE* đang mở
+        void ghiVe(std::FILE* f) const;
         ~VeXe();
 };
 
 class BaiDoXe {
   private:
-    static constexpr int MAX_SLOT = 100; // bãi cố định 100 slot
-    int maVeCount = 0; // bộ đếm mã vé, không giảm khi xe ra
-    std::vector<VeXe> veXe; // mỗi vé tương ứng 1 slot đang đỗ
+    static constexpr int MAX_SLOT = 100; 
+    int maVeCount = 0; 
+    std::vector<VeXe> veXe;
   public:
     BaiDoXe() { veXe.reserve(MAX_SLOT); }
-    bool themXe() { // trả về false nếu bãi đã đầy 100 slot
+    bool themXe() { 
         if (isFull()) return false;
     
         return true;
@@ -108,36 +106,36 @@ class BaiDoXe {
     bool xeRa(const std::string& maVe) {
         for (auto it = veXe.begin(); it != veXe.end(); ++it) {
             if (it->getMaVe() == maVe) {
-                it->getXe().inThongTin(); // truy ra xe từ mã vé
+                it->getXe().inThongTin(); 
                 std::time_t now = std::time(nullptr);
                 std::tm* tm = std::localtime(&now);
                 char buf[20];
                 std::strftime(buf, sizeof(buf), "%H:%M:%S %d/%m/%Y", tm);
                 it->setThoiGianRa(buf);
                 std::cout<<"Xe da ra khoi bai do xe"<<std::endl;
-                veXe.erase(it); // giải phóng slot
+                veXe.erase(it); 
                 return true;
             }
         }
         std::cout << "Khong tim thay ve!" << std::endl;
         return false;
     }
-    static void lamMoiFile(const char* path) { // cắt file về rỗng, gọi 1 lần khi khởi động
+    static void lamMoiFile(const char* path) {
         std::FILE* f = std::fopen(path, "w");
         if (f) std::fclose(f);
     }
-    bool inVeXeVuaTao(const char* path) { // in vé mới nhất ra file
+    bool inVeXeVuaTao(const char* path) {
         if (veXe.empty()) return false;
         return VeXe::inVeXe(veXe.back(), path);
     }
-    bool luuTatCaVe(const char* path) { // ghi đè toàn bộ vé đang đỗ (sau khi xe ra)
+    bool luuTatCaVe(const char* path) { 
         std::FILE* f = std::fopen(path, "w");
         if (!f) return false;
         for (const auto& v : veXe) v.ghiVe(f);
         std::fclose(f);
         return true;
     }
-    bool trungBienSo(const std::string& bs) const { // biển số đã có xe trong bãi?
+    bool trungBienSo(const std::string& bs) const { 
         for (const auto& v : veXe) {
             if (v.getXe().getBienSo().getValue() == bs) return true;
         }
