@@ -4,8 +4,5 @@
 
 
 int main() {
-    BaiDoXe::lamMoiFile("ve.txt"); // dọn file cũ từ run trước
-    BaiDoXe bai;
-    menuChinh(bai);
     return 0;
 }
