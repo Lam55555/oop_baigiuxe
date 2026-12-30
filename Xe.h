@@ -24,7 +24,13 @@ class Xe {
 };
 
 class XeDap : public Xe {
+    private:
+    static std::string sinhMaTam() {
+        static int counter = 0;
+        return "BIKE-" + std::to_string(++counter);
+    }
     public:
+        XeDap() : Xe(BienSoXe(sinhMaTam())) {}
         explicit XeDap(BienSoXe bs) : Xe(std::move(bs)) {}
         bool yeuCauBienSo() const override { return false; }
         std::string tenLoai() const override {return "Xe dap";}

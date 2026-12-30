@@ -1,5 +1,6 @@
 #include "Xe.h"
 #include <algorithm>
+#include <cctype>
 
 std::string dinhDangBS(std::string s) {
     s.erase(
@@ -20,7 +21,7 @@ std::string dinhDangBS(std::string s) {
 bool hopLeKyTuBS(const std::string& s) {
     for (unsigned char ch : s) {
         bool isDigit = (ch >= '0' && ch <= '9');
-        bool isAlpha = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
+        bool isAlpha = (ch >= 'A' && ch <= 'Z');
         bool isDash  = (ch == '-');
         if (!isDigit && !isAlpha && !isDash) {
             return false;
