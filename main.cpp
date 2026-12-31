@@ -1,4 +1,7 @@
 #include "baidoxe.h"
+#include "Vexe.h"
+#include "Xe.h"
+#include "Thongkelsgd.h"
 #include <iostream>
 #include <stdexcept>
 
