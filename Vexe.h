@@ -15,7 +15,6 @@ private:
     bool dangGui;
 
 public:
-
     VeXe(std::string maVe, std::unique_ptr<Xe> xe, std::string thoiGianVao);
 
     const std::string& getMaVe() const { return maVe; }
@@ -25,16 +24,16 @@ public:
     double getPhiGui() const { return phiGui; }
     bool isDangGui() const { return dangGui; }
 
+    static bool laGioHopLe(const std::string& tg);
+    static bool laSoGioHopLe(double soGio);
 
     bool checkout(const std::string& tgRa, double soGio);
-
 
     bool khopTieuChi(const std::string& tuKhoaMaVe,
                      const std::string& tuKhoaBienSo,
                      const std::string& loaiXe,
                      int trangThai) const;
 
-    // Hiển thị thông tin vé (gọi đa hình xe->inThongTin())
     void inThongTin() const;
 };
 

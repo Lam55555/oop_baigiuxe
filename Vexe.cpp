@@ -1,12 +1,12 @@
 #include "Vexe.h"
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <iostream>
 #include <stdexcept>
 #include <utility>
 
 namespace {
-
     std::string toLowerCopy(std::string s) {
         std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
             return static_cast<char>(std::tolower(c));
@@ -19,6 +19,51 @@ namespace {
             return std::isspace(c) != 0;
         });
     }
+}
+
+bool VeXe::laGioHopLe(const std::string& tg) {
+    if (tg.empty()) {
+        return false;
+    }
+
+    size_t viTriHaiCham = std::string::npos;
+    for (size_t i = 0; i < tg.size(); ++i) {
+        unsigned char c = static_cast<unsigned char>(tg[i]);
+        if (c == ':') {
+            if (viTriHaiCham != std::string::npos) {
+                return false;
+            }
+            viTriHaiCham = i;
+        } else if (!std::isdigit(c)) {
+            return false;
+        }
+    }
+
+    if (viTriHaiCham == std::string::npos) {
+        if (tg.size() > 2) return false;
+        int gio = std::stoi(tg);
+        return gio >= 0 && gio <= 23;
+    }
+
+
+    if (viTriHaiCham == 0 || viTriHaiCham == tg.size() - 1) {
+        return false;
+    }
+
+    std::string phanGio = tg.substr(0, viTriHaiCham);
+    std::string phanPhut = tg.substr(viTriHaiCham + 1);
+    if (phanGio.size() > 2 || phanPhut.size() > 2) {
+        return false;
+    }
+
+    int gio = std::stoi(phanGio);
+    int phut = std::stoi(phanPhut);
+    return (gio >= 0 && gio <= 23) && (phut >= 0 && phut <= 59);
+}
+
+
+bool VeXe::laSoGioHopLe(double soGio) {
+    return std::isfinite(soGio) && soGio >= 0.0;
 }
 
 VeXe::VeXe(std::string maVe, std::unique_ptr<Xe> xe, std::string thoiGianVao)
@@ -35,17 +80,16 @@ VeXe::VeXe(std::string maVe, std::unique_ptr<Xe> xe, std::string thoiGianVao)
     if (this->xe == nullptr) {
         throw std::invalid_argument("Doi tuong xe khong duoc rong (null)");
     }
-    if (isBlank(this->thoiGianVao)) {
-        throw std::invalid_argument("Thoi gian vao khong duoc rong");
+    if (!laGioHopLe(this->thoiGianVao)) {
+        throw std::invalid_argument("Thoi gian vao khong hop le (VD: 08:30, 8:30, 8)");
     }
 }
 
 bool VeXe::checkout(const std::string& tgRa, double soGio) {
-
     if (!dangGui) {
         return false;
     }
-    if (isBlank(tgRa) || soGio < 0.0) {
+    if (!laGioHopLe(tgRa) || !laSoGioHopLe(soGio)) {
         return false;
     }
 
