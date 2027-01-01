@@ -1,6 +1,7 @@
 #include "LuuTruFile.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -24,6 +25,19 @@ std::string trim(const std::string& s) {
     if (dau == std::string::npos) return {};
     const std::size_t cuoi = s.find_last_not_of(khoangTrang);
     return s.substr(dau, cuoi - dau + 1);
+}
+
+// Ma ve duoc chuan hoa giong cach dinhDangBS() cua Nguyen:
+// viet hoa va bo tat ca khoang trang (VD: "ve 1" -> "VE1").
+std::string chuanHoaMaVe(const std::string& value) {
+    std::string result;
+    result.reserve(value.size());
+    for (unsigned char ch : value) {
+        if (!std::isspace(ch)) {
+            result.push_back(static_cast<char>(std::toupper(ch)));
+        }
+    }
+    return result;
 }
 
 std::string lower(std::string s) {
@@ -154,7 +168,7 @@ bool parseFee(const std::string& value, double& fee) {
 bool validateRecord(BanGhiVe& record,
                     std::unordered_set<std::string>& ids,
                     std::string& error) {
-    record.maVe = trim(record.maVe);
+    record.maVe = chuanHoaMaVe(trim(record.maVe));
     record.bienSo = trim(record.bienSo);
     record.loaiXe = canonicalType(record.loaiXe);
     record.thoiGianVao = trim(record.thoiGianVao);

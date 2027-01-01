@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cctype>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -18,6 +19,20 @@ std::string trimInput(const std::string& value) {
     if (first == std::string::npos) return {};
     const std::size_t last = value.find_last_not_of(spaces);
     return value.substr(first, last - first + 1);
+}
+
+// Chuan hoa ma ve theo cung nguyen tac voi dinhDangBS() cua Nguyen:
+// bo khoang trang va chuyen chu thuong thanh chu hoa.
+// Khong ap dung gioi han ky tu cua bien so cho ma ve.
+std::string chuanHoaMaVe(const std::string& value) {
+    std::string result;
+    result.reserve(value.size());
+    for (unsigned char ch : value) {
+        if (!std::isspace(ch)) {
+            result.push_back(static_cast<char>(std::toupper(ch)));
+        }
+    }
+    return result;
 }
 
 bool readInt(const std::string& prompt, int& value) {
@@ -288,8 +303,8 @@ void ConsoleMenu::xoaVe() {
         std::cout << "Khong xoa duoc ve (ma ve khong ton tai).\n";
         return;
     }
-    maLuuTruSangNoiBo.erase(id);
-    std::cout << "Da xoa ve " << id << ".\n";
+    maLuuTruSangNoiBo.erase(chuanHoaMaVe(id));
+    std::cout << "Da xoa ve " << chuanHoaMaVe(id) << ".\n";
 }
 
 void ConsoleMenu::sapXep() {
@@ -311,7 +326,9 @@ void ConsoleMenu::sapXep() {
 }
 
 std::string ConsoleMenu::maNoiBo(const std::string& maLuuTruValue) const {
-    const auto it = maLuuTruSangNoiBo.find(maLuuTruValue);
+    // Nguoi dung co the nhap "ve1", "VE 1" hoac " Ve 1 ".
+    const std::string maVeChuan = chuanHoaMaVe(maLuuTruValue);
+    const auto it = maLuuTruSangNoiBo.find(maVeChuan);
     return it == maLuuTruSangNoiBo.end() ? std::string() : it->second;
 }
 
@@ -392,7 +409,7 @@ bool ConsoleMenu::khoiPhucDuLieu(const std::vector<BanGhiVe>& duLieu,
                 return false;
             }
             const std::string internalId = created.back()->getMaVe();
-            mapping[record.maVe] = internalId;
+            mapping[chuanHoaMaVe(record.maVe)] = internalId;
 
             if (!record.dangGui) {
                 // Khong hard-code don gia theo loai xe: goi tinhPhi() ao de lay
